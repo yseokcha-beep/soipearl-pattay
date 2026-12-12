@@ -70,6 +70,10 @@
     .bar-tab.on.nikki-tab{border-color:#a78bfa;background:rgba(167,139,250,.15);color:#a78bfa;}
     .bar-tab.on.lollipop-tab{border-color:#7c3aed;background:rgba(124,58,237,.15);color:#c4b5fd;}
     .bar-tab.on.pg-tab{border-color:#db2777;background:rgba(219,39,119,.15);color:#f472b6;}
+    .bar-tab.on.brooklyn-tab{border-color:#38bdf8;background:rgba(56,189,248,.15);color:#7dd3fc;}
+    .bar-tab.on.sakura-tab{border-color:#f472b6;background:rgba(244,114,182,.15);color:#f9a8d4;}
+    .bar-tab.on.chili-tab{border-color:#f04452;background:rgba(240,68,82,.15);color:#fb7185;}
+    .bar-tab.on.candy-tab{border-color:#22d3ee;background:rgba(34,211,238,.15);color:#67e8f9;}
     .bar-stats{display:flex;gap:10px;margin-bottom:16px;flex-wrap:wrap;}
     .bar-stat-pill{padding:5px 12px;background:rgba(255,255,255,.04);border:1px solid var(--border);font-size:.65rem;color:var(--smoke3);}
     .bar-stat-pill span{color:var(--amber);font-weight:700;margin-left:4px;}
@@ -187,6 +191,10 @@
     <button class="bar-tab nikki-tab" onclick="setBar('Nikki Bar', this)">Nikki Bar</button>
     <button class="bar-tab lollipop-tab" onclick="setBar('Lollipop', this)">Lollipop</button>
     <button class="bar-tab pg-tab" onclick="setBar('PG Bar', this)">PG Bar</button>
+    <button class="bar-tab brooklyn-tab" onclick="setBar('Brooklyn', this)">Brooklyn</button>
+    <button class="bar-tab sakura-tab" onclick="setBar('Sakura', this)">Sakura</button>
+    <button class="bar-tab chili-tab" onclick="setBar('Chili Bar', this)">Chili Bar</button>
+    <button class="bar-tab candy-tab" onclick="setBar('Candy Bar', this)">Candy Bar</button>
   </div>
 
   <!-- BAR STATS -->
@@ -261,11 +269,13 @@
   }
 
   // ── STATS ──
-  var BARS = ['Nikki Bar', 'Lollipop', 'PG Bar'];
+  var BARS = ['Nikki Bar', 'Lollipop', 'PG Bar', 'Brooklyn', 'Sakura', 'Chili Bar', 'Candy Bar'];
+  // Compatibility with existing orders saved under the former display name.
+  function displayBarName(name){ return name === 'Brooklyn 6' ? 'Brooklyn' : name; }
 
   function updateStats() {
     // 전체 stats (현재 바 필터 기준)
-    var barOrders = currentBar === 'all' ? orders : orders.filter(function(o){ return (o.bar||'') === currentBar; });
+    var barOrders = currentBar === 'all' ? orders : orders.filter(function(o){ return displayBarName(o.bar||'') === currentBar; });
     var pending = barOrders.filter(function(o){ return !o.done; }).length;
     var done = barOrders.filter(function(o){ return o.done; }).length;
     var total = barOrders.reduce(function(s,o){ return s + (o.tip_amount||0); }, 0);
@@ -279,7 +289,7 @@
     if (currentBar === 'all') {
       var html = '';
       BARS.forEach(function(bar) {
-        var bOrders = orders.filter(function(o){ return (o.bar||'') === bar; });
+        var bOrders = orders.filter(function(o){ return displayBarName(o.bar||'') === bar; });
         var bTotal = bOrders.reduce(function(s,o){ return s + (o.tip_amount||0); }, 0);
         var bPending = bOrders.filter(function(o){ return !o.done; }).length;
         html += '<div class="bar-stat-pill">' + bar +
@@ -303,7 +313,7 @@
   function renderFeed() {
     var feed = document.getElementById('feed');
     var filtered = orders.filter(function(o){
-      if (currentBar !== 'all' && (o.bar||'') !== currentBar) return false;
+      if (currentBar !== 'all' && displayBarName(o.bar||'') !== currentBar) return false;
       if (currentFilter === 'pending') return !o.done;
       if (currentFilter === 'done') return o.done;
       return true;
@@ -331,7 +341,7 @@
           '<div class="' + (isDone ? 'pending-dot done' : 'pending-dot') + '"></div>' +
           '<div class="receipt-left">' +
             '<div class="receipt-top">' +
-              '<span class="receipt-bar">' + (o.bar||'—') + '</span>' +
+              '<span class="receipt-bar">' + displayBarName(o.bar||'—') + '</span>' +
               '<span class="receipt-time-badge">' + formatTime(o.time) + '</span>' +
             '</div>' +
             '<div class="receipt-main"><span>' + (o.from||'Anon') + '</span> → ' + staffDisplay + '</div>' +
