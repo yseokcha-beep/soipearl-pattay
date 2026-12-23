@@ -4,7 +4,7 @@
 const crypto = require('node:crypto');
 const stripe = require('stripe')(process.env.STRIPE_SECRET_KEY);
 const VERSION = 2;
-const BARS = ['Nikki Bar', 'Lollipop', 'PG Bar'];
+const BARS = ['Nikki Bar', 'Lollipop', 'PG Bar', 'Brooklyn 6', 'Sakura', 'Chili Bar', 'Candy Bar'];
 const CREATE_WINDOW_MS = 23 * 60 * 60 * 1000;
 const ORDER_ID = /^v2_(\d{13})_([0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12})$/;
 
